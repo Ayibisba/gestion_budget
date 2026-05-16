@@ -1,101 +1,71 @@
 const colors = {
-  // ===== FONDS =====
-  background: "#F8F9FA",    
-  surface: "#FFFFFF",
-  surfaceGlass: "rgba(255, 255, 255, 0.7)",
-  surfaceElevated: "#FFFFFF",
+  // ========== GRADIENTS SIGNATURE ==========
+  gradientPrimary: ['#6366F1', '#8B5CF6', '#EC4899'], // Violet → Violet-rose → Rose
+  gradientStart: "#667EEA",    // Violet (header)
+  gradientMiddle: "#764BA2",   // Violet-rose
+  gradientEnd: "#F093FB",      // Rose clair
   
-  // ===== HEADER PREMIUM =====
-  headerDark: "#1A1A2E", 
-
-  // ===== GRADIENTS SIGNATURE =====
-  gradientStart: "#667EEA",   
-  gradientMiddle: "#764BA2",    
-  gradientEnd: "#F093FB",      
-  
-  // Alternative gradient (pour cartes)
+  // Alternative pour cartes
   gradientCard1: "#4FACFE",
   gradientCard2: "#00F2FE",
   
-  // ===== COULEURS PRINCIPALES =====
-  primary: "#667EEA",          
+  // ========== BACKGROUNDS ==========
+  background: "#F5F7FA",       // Fond général (gris très clair)
+  surface:        "#FFFFFF",
+  surfaceGlass:   "rgba(255, 255, 255, 0.7)",
+  cardBlack:      '#1A1A2E',
+
+  card: {
+    light: '#FFFFFF',          // Cards blanches
+    dark: '#1A1A24',           // Cards noires (revenus/dépenses)
+  },
+  
+  
+  
+  cardBlack: '#1A1A2E',        // Card noire pour revenus/dépenses
+  headerDark: "#1A1A2E",
+  
+  // ========== COULEURS PRINCIPALES ==========
+  primary: "#6366F1",          // Violet principal
   primaryLight: "#A0AFF5",
   primaryDark: "#4D5FBD",
-  
-  accent: "#FF6B9D",           
+  secondary: "#8B5CF6",        // Violet-rose
+  accent: "#EC4899",           // Rose
   accentSoft: "#FFB3D9",
-  accentOrange: "#FF8C42",      
+  accentOrange: "#FF8C42",
   
-  // ===== STATUTS AVEC PERSONNALITÉ =====
-  success: "#00D9A5",           
+  // ========== STATUS ==========
+  success: "#10B981",          // Vert (revenus)
   successLight: "#B3F5E8",
-  
-  danger: "#FF5E78",           
+  error: "#EF4444",            // Rouge (dépenses)
+  danger: "#FF5E78",
   dangerLight: "#FFD0D9",
-  
-  warning: "#FFB74D",           
+  warning: "#F59E0B",          // Orange
   warningLight: "#FFE4B8",
-  
-  info: "#4FC3F7",              
+  info: "#4FC3F7",             // Bleu
   infoLight: "#D1F2FF",
   
-  // ===== TEXTE =====
-  text: "#2D3436",             
+  // ========== TEXTE ==========
+  text: {
+    light: '#1A1A2E',          // Texte principal (mode clair)
+    dark: '#F9FAFB',           // Texte principal (mode sombre)
+  },
   textSecondary: "#636E72",
-  textMuted: "#B2BEC3",
+  textMuted: {
+    light: '#6B7280',
+    dark: '#9CA3AF',
+  },
   textLight: "#FFFFFF",
   textOnPrimary: "#FFFFFF",
   
-  // ===== BORDURES & SÉPARATEURS =====
+  // ========== BORDURES ==========
   border: "#E8EAED",
   borderLight: "#F1F3F5",
   divider: "#DFE6E9",
   
-  // ===== ICÔNES PAR CATÉGORIE =====
-  categories: {
-    alimentation: {
-      bg: "#FFE4E1",
-      color: "#FF6B9D",
-      gradient: ["#FF9A9E", "#FECFEF"],
-    },
-    transport: {
-      bg: "#E0F2FE",
-      color: "#4FC3F7",
-      gradient: ["#4FC3F7", "#667EEA"],
-    },
-    loisirs: {
-      bg: "#FFF3E0",
-      color: "#FFB74D",
-      gradient: ["#FFB74D", "#FF8C42"],
-    },
-    sante: {
-      bg: "#F3E5F5",
-      color: "#BA68C8",
-      gradient: ["#BA68C8", "#9C27B0"],
-    },
-    logement: {
-      bg: "#E8F5E9",
-      color: "#66BB6A",
-      gradient: ["#66BB6A", "#43A047"],
-    },
-    shopping: {
-      bg: "#FFF9C4",
-      color: "#FFD54F",
-      gradient: ["#FFD54F", "#FFC107"],
-    },
-    education: {
-      bg: "#E3F2FD",
-      color: "#42A5F5",
-      gradient: ["#42A5F5", "#1E88E5"],
-    },
-    autres: {
-      bg: "#F5F5F5",
-      color: "#9E9E9E",
-      gradient: ["#BDBDBD", "#757575"],
-    },
-  },
+ 
   
-  // ===== OMBRES =====
+  // ========== OMBRES ==========
   shadow: {
     small: {
       shadowColor: "#000",
@@ -120,5 +90,4 @@ const colors = {
     },
   },
 };
-
 export default colors;

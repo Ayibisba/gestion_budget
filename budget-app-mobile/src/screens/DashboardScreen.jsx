@@ -1,71 +1,80 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect , useCallback} from "react";
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   RefreshControl,
-  StatusBar,
   ActivityIndicator,
+  StatusBar,
   TouchableOpacity,
-  SafeAreaViewBase
 } from "react-native";
+import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getDashboard } from "../services/api";
 import colors from "../theme/colors";
+
+// Composants
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import BalanceCard from "../components/dashboard/BalanceCard";
 import QuickActions from "../components/dashboard/QuickActions";
-import AICard from "../components/dashboard/AICard";
 import CategoryList from "../components/dashboard/CategoryList";
 import TransactionList from "../components/dashboard/TransactionList";
-import BottomTabBar from "../components/BottomTabBar";
-import WeeklySpendingChart from "../components/dashboard/WeeklySpendingChart";
+
 
 
 export default function DashboardScreen({ navigation }) {
   const [userName, setUserName] = useState("");
-  const [userId, setUserId] = useState(null);
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  
   useEffect(() => {
-    const init = async () => {
-      const id = await AsyncStorage.getItem("userId");
-      const name = await AsyncStorage.getItem("userName");
-     
-      if (id) {
-        loadDashboard(id);
-      }
-    };
-
     init();
   }, []);
 
-  const loadDashboard = async (userId) => {
-    try {
-      const name = await AsyncStorage.getItem("userName");
-      const token = await AsyncStorage.getItem("token");
-      setUserName(name || "Utilisateur");
+  // Recharger les données à chaque fois que l'écran reçoit le focus
+  useFocusEffect(
+    useCallback(() => {
+      const reloadData = async () => {
+        const userId = await AsyncStorage.getItem("userId");
+        if (userId) {
+          await loadDashboard(userId);
+        }
+      };
+      
+      reloadData();
+    }, [])
+  );
 
+  const init = async () => {
+    try {
+      const userId = await AsyncStorage.getItem("userId");
+      const name = await AsyncStorage.getItem("userName");
+      
+      setUserName(name || "Utilisateur");
+      
       if (userId) {
-        console.log("📡 [DASHBOARD] Appel API avec userId:", userId);
-        const data = await getDashboard(userId);
-        console.log("✅ [DASHBOARD] Données reçues:", data);
-        setDashboardData(data);
+        await loadDashboard(userId);
       }
     } catch (error) {
-      console.error("❌ [DASHBOARD] Erreur:", error);
-      console.error("❌ [DASHBOARD] Détails:", error.response?.data);
+      console.error("❌ Erreur init:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  const loadDashboard = async (userId) => {
+    try {
+      const data = await getDashboard(userId);
+      setDashboardData(data);
+    } catch (error) {
+      console.error("❌ Erreur:", error);
       if (error.response?.status === 401 || error.response?.status === 403) {
         await AsyncStorage.clear();
         navigation.replace("Auth");
       }
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -78,11 +87,6 @@ export default function DashboardScreen({ navigation }) {
     setRefreshing(false);
   };
 
-  const handleLogout = async () => {
-    await AsyncStorage.clear();
-    navigation.replace("Auth");
-  };
-
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -92,50 +96,49 @@ export default function DashboardScreen({ navigation }) {
     );
   }
 
-  return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.gradientStart} />
+  const totalBalance = (dashboardData?.totalRevenu || 0) - (dashboardData?.totalDepense || 0);
 
-      <ScrollView
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="light-content" backgroundColor={colors.gradientStart} />
+      
+      {/* HEADER */}
+      <DashboardHeader
+        userName={userName}
+        totalBalance={totalBalance}
+        onMenuPress={() =>  console.log("Menu")}
+      />
+
+      
+        {/* BALANCE */}
+        <View style={styles.balanceCardWrapper}>
+        <BalanceCard
+          income={dashboardData?.totalRevenu || 0}
+          expense={dashboardData?.totalDepense || 0}
+        />
+      </View>
+
+        <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl 
-            refreshing={refreshing} 
-            onRefresh={onRefresh}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
-          />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
-        contentContainerStyle={styles.scrollContent}
       >
-        {/* Header compact avec solde */}
-        <DashboardHeader
-          userName={userName}
-          totalBalance={dashboardData?.totalBalance}
-          onLogout={handleLogout}
-        />
 
-        {/* Cartes Revenus/Dépenses */}
-        <BalanceCard
-          income={dashboardData?.totalRevenu}
-          expense={dashboardData?.totalDepense}
-        />
 
-        {/* Actions rapides */}
+        {/* QUICK ACTIONS */}
         <QuickActions navigation={navigation} />
 
-        {/* Performance IA */}
-        <AICard
-          taux={dashboardData?.tauxAutomatisationIA || 0}
-          count={dashboardData?.nombreTransactionsClassifiees || 0}
-        />
+        
 
-        {/* Dépenses par catégorie */}
+ 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Dépenses par catégorie</Text>
-            <TouchableOpacity onPress={() => console.log("Voir toutes les catégories")}>
-              <Text style={styles.sectionLink}>Voir tout</Text>
+            <Text style={styles.sectionTitle}>Top Dépenses</Text>
+            <TouchableOpacity>
+              <Text style={styles.seeAllText}>Voir tout</Text>
             </TouchableOpacity>
           </View>
           <CategoryList
@@ -144,70 +147,72 @@ export default function DashboardScreen({ navigation }) {
           />
         </View>
 
-        {/* Transactions récentes */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Transactions récentes</Text>
-            <TouchableOpacity onPress={() => console.log("Voir toutes les transactions")}>
-              <Text style={styles.sectionLink}>Voir tout</Text>
+            <Text style={styles.sectionTitle}>Transactions Récentes</Text>
+            <TouchableOpacity onPress={() => navigation.navigate("TransactionHistory")}>
+                <Text style={styles.seeAllText}>Voir tout →</Text>
             </TouchableOpacity>
           </View>
           <TransactionList data={dashboardData?.dernieresTransactions || []} />
         </View>
 
-        {/* Espace pour la bottom bar */}
-        <View style={{ height: 80 }} />
+        <View style={{ height: 100 }} />
       </ScrollView>
-
-      {/* Bottom Tab Bar */}
-      <BottomTabBar navigation={navigation} activeRoute="Dashboard" />
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
     backgroundColor: colors.background,
   },
 
-  scrollContent: {
-    paddingBottom: 20,
+  balanceCardWrapper: {
+    zIndex: 10,
+    elevation: 10,
+    marginTop: -30,          
+    backgroundColor: "transparent",
   },
 
+  scrollView: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+
+   scrollContent: {
+    paddingTop: 16,
+  },
+  
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: colors.background,
   },
-
   loadingText: {
     marginTop: 12,
     fontSize: 14,
-    color: colors.textSecondary,
+    color: colors.textMuted.light,
   },
-
   section: {
     paddingHorizontal: 20,
-    marginBottom: 20,
+    marginBottom: 28,
   },
-
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: 16,
   },
-
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.text,
+    fontSize: 18,
+    fontWeight: "800",
+    color: colors.text.light,
   },
-
-  sectionLink: {
-    fontSize: 12,
+  seeAllText: {
+    fontSize: 13,
     fontWeight: "600",
     color: colors.primary,
   },

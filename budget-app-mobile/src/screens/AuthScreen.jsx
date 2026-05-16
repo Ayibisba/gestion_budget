@@ -17,7 +17,7 @@ import { login, register } from "../services/api";
 import colors from "../theme/colors";
 
 export default function AuthScreen({ navigation }) {
-  const [activeTab, setActiveTab] = useState("login"); // "login" ou "register"
+  const [activeTab, setActiveTab] = useState("login"); 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -51,14 +51,17 @@ export default function AuthScreen({ navigation }) {
         `${response.firstName} ${response.lastName}`
       );
 
-      navigation.replace("Dashboard");
+      navigation.replace("MainApp");
     } catch (error) {
       console.error("❌ [LOGIN] Erreur:", error);
       alert("Email ou mot de passe incorrect");
     } finally {
       setLoading(false);
     }
-  };
+    await AsyncStorage.setItem("token", response.token);
+    const tokenCheck = await AsyncStorage.getItem("token");
+    console.log("✅ Token sauvegardé:", tokenCheck ? tokenCheck.substring(0, 20) + "..." : "MANQUANT");
+};
 
   const handleRegister = async () => {
     if (
@@ -70,6 +73,7 @@ export default function AuthScreen({ navigation }) {
     ) {
       alert("Veuillez remplir tous les champs");
       return;
+      console.log("✅ Réponse login complète:", JSON.stringify(response));
     }
 
     setLoading(true);
@@ -113,10 +117,10 @@ export default function AuthScreen({ navigation }) {
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
             >
-              <Text style={styles.logoText}>B</Text>
+              <Text style={styles.logoText}>P</Text>
             </LinearGradient>
 
-            <Text style={styles.appName}>BudgetApp</Text>
+            <Text style={styles.appName}>MyPocket</Text>
             <Text style={styles.tagline}>
               Gérez vos finances intelligemment
             </Text>
@@ -235,25 +239,8 @@ export default function AuthScreen({ navigation }) {
                   </LinearGradient>
                 </TouchableOpacity>
 
-                {/* Divider */}
-                <View style={styles.divider}>
-                  <View style={styles.dividerLine} />
-                  <Text style={styles.dividerText}>Ou continuez avec</Text>
-                  <View style={styles.dividerLine} />
-                </View>
-
-                {/* Boutons sociaux */}
-                <View style={styles.socialButtons}>
-                  <TouchableOpacity style={styles.socialButton}>
-                    <Text style={styles.socialIcon}>G</Text>
-                    <Text style={styles.socialText}>Google</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.socialButton}>
-                    <Text style={styles.socialIcon}>🍎</Text>
-                    <Text style={styles.socialText}>Apple</Text>
-                  </TouchableOpacity>
-                </View>
+            
+                
               </View>
             )}
 
@@ -297,7 +284,7 @@ export default function AuthScreen({ navigation }) {
                     <Text style={styles.inputIcon}>✉️</Text>
                     <TextInput
                       style={styles.input}
-                      placeholder="votre@email.com"
+                      placeholder="votre@gmail.com"
                       placeholderTextColor={colors.textMuted}
                       value={registerEmail}
                       onChangeText={setRegisterEmail}

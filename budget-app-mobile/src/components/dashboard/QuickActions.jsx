@@ -1,61 +1,29 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import colors from "../../theme/colors";
 
-export default function QuickActions({ onAdd, onStats, onMobileMoney, onHistory }) {
-  const actions = [
-    {
-      icon: "➕",
-      label: "Ajouter",
-      gradient: [colors.gradientStart, colors.gradientMiddle],
-      onPress: onAdd,
-    },
-    {
-      icon: "📊",
-      label: "Statistiques",
-      gradient: [colors.accentOrange, "#FF6B35"],
-      onPress: onStats,
-    },
-    {
-      icon: "💸",
-      label: "Transfert",
-      gradient: [colors.success, "#00C48C"],
-      onPress: onMobileMoney,
-    },
-    {
-      icon: "📝",
-      label: "Historique",
-      gradient: [colors.info, "#3B82F6"],
-      onPress: onHistory,
-    },
-  ];
-
+export default function QuickActions({ navigation }) {
   return (
     <View style={styles.container}>
-      {actions.map((action, index) => (
-        <TouchableOpacity
-          key={index}
-          style={styles.actionWrapper}
-          onPress={action.onPress}
-          activeOpacity={0.7}
-        >
-          {/* Bouton avec gradient */}
-          <LinearGradient
-            colors={action.gradient}
-            style={styles.iconButton}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-          >
-            <Text style={styles.icon}>{action.icon}</Text>
-          </LinearGradient>
-          
-          {/* Label */}
-          <Text style={styles.label} numberOfLines={1}>
-            {action.label}
-          </Text>
-        </TouchableOpacity>
-      ))}
+      
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => navigation.navigate("SavingGoal")}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.icon}>💰</Text>
+        <Text style={styles.label}>Épargne</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => navigation.navigate("MobileMoney")}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.icon}>💸</Text>
+        <Text style={styles.label}>Mobile</Text>
+      </TouchableOpacity>
+
     </View>
   );
 }
@@ -65,33 +33,30 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     paddingHorizontal: 20,
-    paddingVertical: 24,
+    marginBottom: 20,
+    gap: 12,
   },
 
-  actionWrapper: {
+  button: {
     flex: 1,
+    flexDirection: "row",
+    backgroundColor: colors.surface,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
     alignItems: "center",
-    marginHorizontal: 6,
-  },
-
-  iconButton: {
-    width: 60,
-    height: 60,
-    borderRadius: 18,
     justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 8,
-    ...colors.shadow.medium,
+    ...colors.shadow.small,
   },
 
   icon: {
-    fontSize: 26,
+    fontSize: 18,
+    marginRight: 8,
   },
 
   label: {
-    fontSize: 12,
+    color: colors.text,
+    fontSize: 14,
     fontWeight: "600",
-    color: colors.textSecondary,
-    textAlign: "center",
   },
 });

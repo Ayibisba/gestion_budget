@@ -1,13 +1,23 @@
-// components/dashboard/DashboardHeader.js
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import colors from "../../theme/colors";
 
-export default function DashboardHeader({ userName, totalBalance, onLogout }) {
-  const formatCurrency = (amount) => {
-    if (!amount) return "0 €";
-    return amount.toLocaleString("fr-FR") + " €";
+export default function DashboardHeader({
+  userName = "Utilisateur",
+  totalBalance = 0,
+  onMenuPress,
+}) {
+
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Bonjour";
+    if (hour < 18) return "Bon après-midi";
+    return "Bonsoir";
+  };
+
+  const formatBalance = (amount) => {
+    return new Intl.NumberFormat("fr-FR").format(amount || 0);
   };
 
   return (
@@ -17,36 +27,39 @@ export default function DashboardHeader({ userName, totalBalance, onLogout }) {
       end={{ x: 1, y: 1 }}
       style={styles.header}
     >
-      <View style={styles.content}>
-        <View style={styles.topRow}>
-          <View>
-            <Text style={styles.greeting}>Bonjour 👋</Text>
-            <Text style={styles.name}>{userName || "Utilisateur"}</Text>
-          </View>
-          <TouchableOpacity style={styles.avatarContainer} onPress={onLogout}>
-            <LinearGradient
-              colors={["rgba(255,255,255,0.4)", "rgba(255,255,255,0.1)"]}
-              style={styles.avatar}
-            >
-              <Text style={styles.avatarText}>
-                {userName?.charAt(0)?.toUpperCase() || "U"}
-              </Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
+      <View style={styles.decorCircle1} />
+      <View style={styles.decorCircle2} />
 
-        <View style={styles.balanceContainer}>
-          <Text style={styles.balanceLabel}>TOTAL DES VENTES</Text>
-          <View style={styles.balanceRow}>
-            <Text style={styles.balanceAmount}>{formatCurrency(totalBalance)}</Text>
-            <View style={styles.trendBadge}>
-              <Text style={styles.trendIcon}>↑</Text>
-              <Text style={styles.trendText}>+12,5%</Text>
-            </View>
+      {/* TOP ROW — Menu + Greeting sur la même ligne */}
+      <View style={styles.topRow}>
+        <TouchableOpacity
+          style={styles.menuButton}
+          onPress={onMenuPress}
+          activeOpacity={0.7}
+        >
+          <View style={styles.menuIcon}>
+            <View style={styles.menuLine} />
+            <View style={[styles.menuLine, { width: 14 }]} />
+            <View style={styles.menuLine} />
           </View>
-          <Text style={styles.comparison}>
-            contre 2 531,00 € le mois dernier
+        </TouchableOpacity>
+
+
+        <View style={styles.greetingInline}>
+          <Text style={styles.greeting}>{getGreeting()} 👋</Text>
+          <Text style={styles.userName}>{userName}</Text>
+        </View>
+      </View>
+
+      {/* SOLDE TOTAL */}
+      <View style={styles.balanceContainer}>
+        <Text style={styles.balanceLabel}>SOLDE TOTAL</Text>
+        <View style={styles.balanceRow}>
+          <Text style={styles.balanceAmount}>
+            {formatBalance(totalBalance)}
           </Text>
+          <Text style={styles.currency}>FCFA</Text>
+          
         </View>
       </View>
     </LinearGradient>
@@ -55,94 +68,125 @@ export default function DashboardHeader({ userName, totalBalance, onLogout }) {
 
 const styles = StyleSheet.create({
   header: {
-    paddingTop: 60,
+    paddingTop: 50,
     paddingHorizontal: 20,
-    paddingBottom: 25,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
+    paddingBottom: 55,
+    overflow: "hidden",
   },
-  content: {
-    gap: 20,
+
+  decorCircle1: {
+    position: "absolute",
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: "rgba(255,255,255,0.07)",
+    top: -40,
+    right: -40,
   },
+  decorCircle2: {
+    position: "absolute",
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: "rgba(255,255,255,0.05)",
+    bottom: 10,
+    left: -30,
+  },
+
   topRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    gap: 130,
+    marginBottom: 24,
   },
-  greeting: {
-    color: colors.textLight,
-    fontSize: 14,
-    opacity: 0.9,
-    marginBottom: 4,
-  },
-  name: {
-    color: colors.textLight,
-    fontSize: 20,
-    fontWeight: "700",
-  },
-  avatarContainer: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+
+  menuButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 2,
-    borderColor: "rgba(255, 255, 255, 0.3)",
+    flexShrink: 0,             // ne rétrécit pas si le texte est long
   },
-  avatarText: {
+
+  menuIcon: {
+    gap: 5,
+    alignItems: "flex-start",
+  },
+
+  menuLine: {
+    width: 20,
+    height: 2,
+    backgroundColor: colors.textLight,
+    borderRadius: 1,
+  },
+
+  
+  
+  greetingInline: {
+    flex: 1,
+  },
+
+  greeting: {
+    color: "rgba(255,255,255,0.85)",
+    fontSize: 13,
+    fontWeight: "500",
+    marginBottom: 2,
+  },
+
+  userName: {
     color: colors.textLight,
-    fontWeight: "700",
-    fontSize: 20,
+    fontSize: 18,
+    fontWeight: "800",
+    letterSpacing: -0.3,
   },
+
+  // SOLDE
   balanceContainer: {
-    gap: 8,
+    marginTop: 4,
   },
+
   balanceLabel: {
-    color: colors.textLight,
-    fontSize: 12,
+    color: "rgba(255,255,255,0.7)",
+    fontSize: 11,
     fontWeight: "600",
-    opacity: 0.9,
-    letterSpacing: 0.5,
+    letterSpacing: 1.2,
+    marginBottom: 8,
   },
+
   balanceRow: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
+    alignItems: "flex-end",
+    gap: 8,
   },
+
   balanceAmount: {
     color: colors.textLight,
-    fontSize: 32,
+    fontSize: 36,
     fontWeight: "800",
+    letterSpacing: -1,
+    lineHeight: 42,
   },
-  trendBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.2)",
+
+  currency: {
+    color: "rgba(255,255,255,0.8)",
+    fontSize: 16,
+    fontWeight: "600",
+    marginBottom: 4,
+  },
+
+  variationBadge: {
+    backgroundColor: "rgba(255,255,255,0.2)",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
-    gap: 4,
+    marginBottom: 4,
   },
-  trendIcon: {
+
+  variationText: {
     color: colors.textLight,
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: "700",
-  },
-  trendText: {
-    color: colors.textLight,
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  comparison: {
-    color: colors.textLight,
-    fontSize: 12,
-    opacity: 0.8,
   },
 });

@@ -1,75 +1,61 @@
-// components/dashboard/CategoryList.js
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { categories } from "../../constants/categories";
 import colors from "../../theme/colors";
 
+
+const getCategoryStyle = (categoryName) => {
+  const name = categoryName?.toLowerCase() || "";
+  const found = categories.find(c => 
+    name.includes(c.name.toLowerCase()) ||
+    (c.name === "Alimentation" && name.includes("restaurant"))
+  );
+  
+  return found || categories.find(c => c.name === "Autres");
+};
+
+
 export default function CategoryList({ data = [], total }) {
+
   if (!data || data.length === 0) {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.empty}>Aucune catégorie</Text>
+        <Text style={styles.emptyText}>Aucune dépense ce mois</Text>
       </View>
     );
   }
 
-  const formatCurrency = (amount) => {
-    return `${amount?.toLocaleString("fr-FR") || 0} €`;
-  };
-
-  const getCategoryStyle = (categoryName) => {
-    const name = categoryName?.toLowerCase() || "";
-    
-    if (name.includes("alimentation")) {
-      return { emoji: "🍔", ...colors.categories.alimentation };
-    }
-    if (name.includes("transport")) {
-      return { emoji: "🚗", ...colors.categories.transport };
-    }
-    if (name.includes("loisir")) {
-      return { emoji: "🎮", ...colors.categories.loisirs };
-    }
-    if (name.includes("achat") || name.includes("shopping")) {
-      return { emoji: "🛍️", ...colors.categories.shopping };
-    }
-    return { emoji: "📦", ...colors.categories.autres };
-  };
+  const formatCurrency = (amount) =>
+    new Intl.NumberFormat("fr-FR").format(amount || 0);
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}># Catégories</Text>
-        <Text style={styles.subtitle}>Répartition</Text>
-      </View>
-
-      <View style={styles.totalContainer}>
-        <Text style={styles.totalAmount}>{formatCurrency(total)}</Text>
-        <Text style={styles.totalLabel}>total</Text>
-      </View>
-
       {data.slice(0, 4).map((category, index) => {
-        const percentage = total > 0 ? (category.totalAmount / total) * 100 : 0;
+        const percentage = total > 0
+          ? Math.round((category.totalAmount / total) * 100)
+          : 0;
         const style = getCategoryStyle(category.categoryName);
 
         return (
-          <TouchableOpacity key={index} style={styles.categoryRow}>
-            <View style={styles.categoryInfo}>
-              <LinearGradient
-                colors={style.gradient}
-                style={styles.iconContainer}
-              >
+          <TouchableOpacity key={index} style={styles.card} activeOpacity={0.7}>
+            <View style={styles.row}>
+              <View style={[styles.iconBox, { backgroundColor: style.bg }]}>
                 <Text style={styles.icon}>{style.emoji}</Text>
-              </LinearGradient>
-              <View style={styles.categoryText}>
-                <Text style={styles.categoryName}>{category.categoryName}</Text>
-                <Text style={styles.categoryPercentage}>
-                  {percentage.toFixed(0)}%
-                </Text>
+              </View>
+              <View style={styles.info}>
+                <View style={styles.nameRow}>
+                  <Text style={styles.name}>{category.categoryName}</Text>
+                  <Text style={styles.amount}>{formatCurrency(category.totalAmount)}</Text>
+                </View>
+                <View style={styles.barBg}>
+                  <View style={[styles.barFill, {
+                    width: `${Math.min(percentage, 100)}%`,
+                    backgroundColor: style.color,
+                  }]} />
+                </View>
+                <Text style={styles.pct}>{percentage}% du total</Text>
               </View>
             </View>
-            <Text style={styles.categoryAmount}>
-              {formatCurrency(category.totalAmount)}
-            </Text>
           </TouchableOpacity>
         );
       })}
@@ -78,82 +64,41 @@ export default function CategoryList({ data = [], total }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  container: { gap: 10 },
+  card: {
     backgroundColor: colors.surface,
-    borderRadius: 24,
-    padding: 20,
-    ...colors.shadow.medium,
-  },
-  header: {
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: colors.text,
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: colors.textSecondary,
-  },
-  totalContainer: {
-    backgroundColor: colors.background,
     borderRadius: 16,
     padding: 16,
-    marginBottom: 20,
-    alignItems: "center",
+    ...colors.shadow.small,
   },
-  totalAmount: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: colors.text,
-    marginBottom: 4,
-  },
-  totalLabel: {
-    fontSize: 12,
-    color: colors.textMuted,
-    fontWeight: "600",
-  },
-  categoryRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
-  },
-  categoryInfo: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  iconContainer: {
-    width: 44,
-    height: 44,
+  row: { flexDirection: "row", alignItems: "center" },
+  iconBox: {
+    width: 44, height: 44,
     borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
+    marginRight: 12,
+    flexShrink: 0,
   },
-  icon: {
-    fontSize: 22,
+  icon: { fontSize: 20 },
+  info: { flex: 1 },
+  nameRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
   },
-  categoryText: {
-    gap: 4,
+  name: { fontSize: 14, fontWeight: "700", color: colors.text.light },
+  amount: { fontSize: 15, fontWeight: "800", color: colors.text.light },
+  barBg: {
+    height: 5,
+    backgroundColor: colors.borderLight,
+    borderRadius: 3,
+    overflow: "hidden",
+    marginBottom: 4,
   },
-  categoryName: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.text,
-  },
-  categoryPercentage: {
-    fontSize: 13,
-    color: colors.textMuted,
-    fontWeight: "500",
-  },
-  categoryAmount: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.text,
-  },
+  barFill: { height: "100%", borderRadius: 3 },
+  pct: { fontSize: 11, color: colors.textSecondary },
+  emptyContainer: { paddingVertical: 32, alignItems: "center" },
+  emptyText: { fontSize: 14, color: colors.textSecondary },
 });

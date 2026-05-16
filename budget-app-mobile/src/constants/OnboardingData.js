@@ -3,7 +3,7 @@ import colors from "../theme/colors";
 export const OnboardingData = [
   {
     id: "1",
-    title: "Bienvenue sur BudgetApp",
+    title: "Bienvenue sur MyPocket",
     subtitle: "Prenez le contrôle de vos finances en quelques clics. Simple, rapide et sécurisé.",
     icon: "💰",
     gradient: [colors.gradientStart, colors.gradientMiddle],
