@@ -1,6 +1,7 @@
 package com.demo.BudgetApp.model;
 
 
+import com.demo.BudgetApp.model.enums.TypeTransaction;
 import jakarta.persistence.*;
 import lombok.*;
 import com.demo.BudgetApp.model.enums.TypeCategorie;
@@ -33,6 +34,10 @@ public class Category {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TypeCategorie type;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "transaction_type", length = 20)
+    private TypeTransaction transactionType;
 
     @Column(nullable = false)
     @Builder.Default

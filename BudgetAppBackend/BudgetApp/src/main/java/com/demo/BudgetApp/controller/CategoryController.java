@@ -26,6 +26,7 @@ public class CategoryController {
 
     private final CategoryService categoryService;
     private final CategoryMapper categoryMapper;
+    private final UserService userService;
 
 
     // Récupérer les catégories système
@@ -81,29 +82,48 @@ public class CategoryController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-//    //  Mettre à jour une catégorie
-//    @PutMapping("/{id}")
-//    public ResponseEntity<CategoryResponse> updateCategory(
-//            @PathVariable Long id,
-//            @Valid @RequestBody CategoryRequest request
-//    ) {
-//        log.info("Update category {}", id);
-//
-//        Category updatedCategory = categoryMapper.toEntity(request);
-//        Category result = categoryService.updateCategory(id, updatedCategory);
-//
-//        CategoryResponse response = categoryMapper.toResponse(result);
-//
-//        return ResponseEntity.ok(response);
-//    }
-//
-//    // Supprimer une catégorie
-//    @DeleteMapping("/{id}")
-//    public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
-//        log.info("Delete category {}", id);
-//
-//        categoryService.deleteCategory(id);
-//
-//        return ResponseEntity.noContent().build();
-//    }
+
+    //  Mettre à jour une catégorie
+    @PutMapping("/{id}")
+    public ResponseEntity<CategoryResponse> updateCategory(
+            @PathVariable Long id,
+            @Valid @RequestBody CategoryRequest request,
+            @RequestParam Long userId
+    ) {
+        log.info("Update category {}", id);
+
+        Category existing = categoryService.getCategoryById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Catégorie introuvable"));
+
+        if (existing.getUser() == null || !existing.getUser().getId().equals(userId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Category updatedCategory = categoryMapper.toEntity(request);
+        Category result = categoryService.updateCategory(id, updatedCategory);
+        CategoryResponse response = categoryMapper.toResponse(result);
+
+        return ResponseEntity.ok(response);
+    }
+
+    // Supprimer une catégorie
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCategory(
+            @PathVariable Long id,
+            @RequestParam Long userId
+    ) {
+        log.info("Delete category {} for user {}", id, userId);
+
+        Category existing = categoryService.getCategoryById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Catégorie introuvable"));
+
+        if (existing.getUser() == null || !existing.getUser().getId().equals(userId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .build(); // On ne peut pas supprimer une catégorie système
+        }
+
+        categoryService.deleteCategory(id);
+
+        return ResponseEntity.noContent().build();
+    }
 }

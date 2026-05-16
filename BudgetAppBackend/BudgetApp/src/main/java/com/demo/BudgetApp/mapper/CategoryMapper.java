@@ -23,7 +23,6 @@ public class CategoryMapper {
 
     public  CategoryResponse toResponse(Category category) {
         if (category == null) return null;
-
         return CategoryResponse.builder()
                 .id(category.getId())
                 .name(category.getName())
@@ -32,6 +31,9 @@ public class CategoryMapper {
                 .color(category.getColor())
                 .type(category.getType())
                 .isEditable(category.getType() == TypeCategorie.UTILISATEUR)
+                .transactionType(category.getTransactionType() != null
+                        ? category.getTransactionType().name()
+                        : null)
                 .build();
     }
 }

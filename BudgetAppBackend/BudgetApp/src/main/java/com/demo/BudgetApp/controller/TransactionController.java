@@ -10,6 +10,7 @@ import com.demo.BudgetApp.model.User;
 import com.demo.BudgetApp.service.CategoryService;
 import com.demo.BudgetApp.service.TransactionService;
 import com.demo.BudgetApp.service.UserService;
+import com.demo.BudgetApp.service.ia.ClassificationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,32 +35,30 @@ public class TransactionController {
     private final UserService userService;
     private final CategoryService categoryService;
     private final TransactionMapper transactionMapper;
+    private final ClassificationService classificationService;
 
     //Créer une transaction
     @PostMapping
-    public ResponseEntity<TransactionResponse> createTransaction(@RequestParam Long userId, @Valid @RequestBody TransactionRequest request) {
-        log.info("Create Transaction for user {} : {} ",userId, request.getLabel());
+    public ResponseEntity<TransactionResponse> createTransaction(
+            @RequestParam Long userId,
+            @Valid @RequestBody TransactionRequest request) {
 
-        // Récupérer l'utilisateur
+        log.info("Create Transaction for user {} : {} ", userId, request.getLabel());
+
         User user = resolveUser(userId);
 
-        // Récupérer ou deviner la catégorie
-        Category category = resolveCategory(request.getCategoryId());
+        // ✅ APPEL MODIFIÉ : on passe le label et le userId pour l'IA
+        Category category = resolveCategory(request.getCategoryId(), request.getLabel(), userId);
 
-        //Convertir le dto en entity
         Transaction transaction = transactionMapper.toEntity(request, user, category);
-
-        //Sauvegarde
         Transaction saved = transactionService.createTransaction(transaction);
-
-        //  Entity → Response
         TransactionResponse response = transactionMapper.toResponse(saved);
 
         log.info("✅ [CREATE] Transaction créée (ID: {}, Catégorie: {})",
                 saved.getId(),
                 saved.getCategory() != null ? saved.getCategory().getName() : "Aucune");
 
-        return  ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 
@@ -119,7 +118,7 @@ public class TransactionController {
         }
 
         // 4️⃣ Catégorie
-        Category category = resolveCategory(request.getCategoryId());
+        Category category = resolveCategory(request.getCategoryId(), request.getLabel(), userId);
 
         // 5️⃣ Mise à jour contrôlée
         existing.setLabel(request.getLabel());
@@ -140,6 +139,13 @@ public class TransactionController {
     public ResponseEntity<Void> deleteTransaction(@PathVariable Long id, @RequestParam Long userId) {
         log.info("Delete transaction {}", id);
 
+        Transaction existing = transactionService.getTransactionById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Transaction not found"));
+
+        if (!existing.getUser().getId().equals(userId)) {
+            throw new SecurityException("Unauthorized transaction deletion");
+        }
+
         transactionService.deleteTransaction(id);
 
         return ResponseEntity.noContent().build();
@@ -151,12 +157,23 @@ public class TransactionController {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
     }
 
-    private Category resolveCategory(Long categoryId){
+    private Category resolveCategory(Long categoryId, String label, Long userId) {
+        // Si l'utilisateur a choisi une catégorie, on l'utilise
         if (categoryId != null) {
             return categoryService.getCategoryById(categoryId)
                     .orElseThrow(() -> new IllegalArgumentException("Category not found"));
         }
-        return null;
+
+        // SINON : L'IA CLASSIFIE AUTOMATIQUEMENT
+        if (label != null && !label.trim().isEmpty()) {
+            ClassificationService.CategoryPrediction prediction =
+                    classificationService.predictCategory(label, userId);
+            return prediction.category();
+        }
+
+        // Si vraiment rien ne fonctionne, catégorie par défaut
+        return categoryService.findByName("Autre")
+                .orElseThrow(() -> new IllegalArgumentException("Default category not found"));
     }
 }
 

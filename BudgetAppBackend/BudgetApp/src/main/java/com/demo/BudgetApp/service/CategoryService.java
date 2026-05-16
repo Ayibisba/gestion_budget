@@ -21,7 +21,7 @@ public interface CategoryService {
 
     boolean existsByName(String name);
 
-//    Category updateCategory(Long id, Category updatedcategory);
-//
-//    void deleteCategory(Long id);
+    Category updateCategory(Long id, Category updatedcategory);
+
+    void deleteCategory(Long id);
 }

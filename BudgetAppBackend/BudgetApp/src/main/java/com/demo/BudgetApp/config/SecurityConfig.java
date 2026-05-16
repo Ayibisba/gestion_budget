@@ -90,7 +90,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/dashboard").authenticated()
                         .requestMatchers("/api/categories").authenticated()
                         .requestMatchers("/api/users").authenticated()
-
+                        .requestMatchers("/api/ai/**").authenticated()
+                        .requestMatchers("/api/savings/**").authenticated()
                         .anyRequest().authenticated()
                 )
 

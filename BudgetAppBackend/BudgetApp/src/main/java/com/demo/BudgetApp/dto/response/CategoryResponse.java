@@ -17,5 +17,6 @@ public class CategoryResponse {
     private String color;
     private String icon;
     private TypeCategorie type;
+    private String transactionType;
     private Boolean isEditable;
 }

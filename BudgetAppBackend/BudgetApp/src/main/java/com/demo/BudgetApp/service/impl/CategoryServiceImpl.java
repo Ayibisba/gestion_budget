@@ -62,34 +62,34 @@ public class CategoryServiceImpl  implements CategoryService {
         return categoryRepository.existsByNameIgnoreCase(name);
     }
 
-//
-//    @Override
-//    public Category updateCategory(Long id, Category updatedCategory) {
-//        Category category = categoryRepository.findById(id)
-//                .orElseThrow(() -> new IllegalArgumentException("Category not found"));
-//
-//        if (category.isSystem()) {
-//            throw new IllegalArgumentException("System  categories cannot be modified");
-//        }
-//
-//        if (updatedCategory.getName() != null) {category.setName(updatedCategory.getName());}
-//        if (updatedCategory.getDescription() != null) {category.setDescription(updatedCategory.getDescription());}
-//        if (updatedCategory.getColor() != null) {category.setColor(updatedCategory.getColor());}
-//        if (updatedCategory.getIcon() != null) {category.setIcon(updatedCategory.getIcon());}
-//
-//        return categoryRepository.save(category);
-//    }
-//
-//
-//    @Override
-//    public void deleteCategory(Long id) {
-//        Category category = categoryRepository.findById(id)
-//                .orElseThrow(() -> new IllegalArgumentException("Category not found"));
-//
-//        if (category.isSystem()) {
-//            throw new IllegalArgumentException("System categories cannot be deleted");
-//        }
-//         categoryRepository.delete(category);
-//
-//    }
+
+    @Override
+    public Category updateCategory(Long id, Category updatedCategory) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Category not found"));
+
+        if (category.isSystem()) {
+            throw new IllegalArgumentException("System  categories cannot be modified");
+        }
+
+        if (updatedCategory.getName() != null) {category.setName(updatedCategory.getName());}
+        if (updatedCategory.getDescription() != null) {category.setDescription(updatedCategory.getDescription());}
+        if (updatedCategory.getColor() != null) {category.setColor(updatedCategory.getColor());}
+        if (updatedCategory.getIcon() != null) {category.setIcon(updatedCategory.getIcon());}
+
+        return categoryRepository.save(category);
+    }
+
+
+    @Override
+    public void deleteCategory(Long id) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Category not found"));
+
+        if (category.isSystem()) {
+            throw new IllegalArgumentException("System categories cannot be deleted");
+        }
+         categoryRepository.delete(category);
+
+    }
 }

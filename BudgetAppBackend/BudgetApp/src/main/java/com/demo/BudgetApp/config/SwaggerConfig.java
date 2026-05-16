@@ -15,7 +15,7 @@ public class SwaggerConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Budget App API - Gestion de Budget avec IA")
+                        .title("Budget App API - Gestion de Budget ")
                         .version("1.0.0")
                         .description("""
                                 ## API de gestion de budget avec classification intelligente
@@ -29,10 +29,6 @@ public class SwaggerConfig {
                                 
                                 **Projet de mémoire - 2026**
                                 """)
-                        .contact(new Contact()
-                                .name("Ayibis")
-                                .email("nene23doucoure@gmail.com")
-                        )
                 )
                 .addSecurityItem(new SecurityRequirement().addList("Bearer Authentication"))
                 .components(new Components()

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -59,4 +60,7 @@ public interface TransactionRepository extends JpaRepository<Transaction,Long> {
 
     // 10 dernières transactions d'un utilisateur
     List<Transaction> findTop10ByUserIdOrderByCreatedAtDesc(Long userId);
+
+
+    List<Transaction> findByUserIdAndCreatedAtAfterOrderByCreatedAtDesc(Long userId, LocalDateTime since);
 }

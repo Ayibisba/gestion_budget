@@ -1,6 +1,6 @@
 package com.demo.BudgetApp.model.enums;
 
-public enum SavingsStatus {
+public enum SavingStatus {
     INPROGRESS,
     REACHED,
     ABANDONED

@@ -1,6 +1,7 @@
 package com.demo.BudgetApp.service.ia;
 
 
+import com.demo.BudgetApp.config.IASettings;
 import com.demo.BudgetApp.model.Category;
 import com.demo.BudgetApp.model.Transaction;
 import com.demo.BudgetApp.repository.CategoryRepository;
@@ -10,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -29,7 +31,7 @@ public class ClassificationService {
 
     private final CategoryRepository categoryRepository;
     private final TransactionRepository transactionRepository;
-
+    private final IASettings settings;
 
     // ===== BASE DE CONNAISSANCE  =====
     private static final Map<String, List<String>> KNOWLEDGE_BASE = Map.ofEntries(
@@ -108,25 +110,26 @@ public class ClassificationService {
                     "boutique", "shop", "magasin",
                     "mode", "fashion", "textile",
                     "tailor", "tailleur", "couture"
+            )),
+
+            Map.entry("Revenu", List.of(
+                    "salaire", "paie", "paye", "virement", "dépôt", "depot",
+                    "freelance", "mission", "honoraire", "prime", "bonus",
+                    "transfert", "om", "wave", "orange money"
             ))
+
     );
 
 
-     /**
-     * Prédit la catégorie d'une transaction selon son libellé
-     *
-     * @param label Libellé de la transaction
-     * @param userId ID de l'utilisateur (pour l'apprentissage personnalisé)
-     * @return CategoryPrediction contenant la catégorie et le score de confiance
-     */
+     //predit la catégories avec Cahe
      public CategoryPrediction predictCategory(String label, Long userId) {
          if (label == null || label.isEmpty()) {
-             log.warn("IA: Libellé vide reçu");
+             log.warn(" Libellé vide reçu");
              return  new CategoryPrediction(getCategoryByName("Autre"),0.0, "Libellé vide");
          }
 
          String cleanLabel = label.toLowerCase().trim();
-         log.info("IA: Début de l'analyse pour '{}'", label);
+         log.info(" Début de l'analyse pour '{}'", label);
          log.debug("   └─ Libellé nettoyé: '{}'", cleanLabel);
 
          // ETAPE 1 Recherche par mots-clés
@@ -138,7 +141,7 @@ public class ClassificationService {
                      Math.round(keywordMatch.confidenceScore * 100));
              return keywordMatch;
          }
-         log.debug("   └─ Aucun mot-clé trouvé");
+         log.debug("   Aucun mot-clé trouvé");
 
          //Etape 2 Apprentissage des transactions passées de l'utilisateur
          log.debug("   [2/3] Analyse de l'historique utilisateur...");
@@ -150,7 +153,7 @@ public class ClassificationService {
 
              return learnedMatch;
          }
-         log.debug("   └─ Pas de correspondance dans l'historique");
+         log.debug("   Pas de correspondance dans l'historique");
 
          //Etape 3 Similarité avec les noms de catégories
          log.debug("   [3/3] Calcul de similarité avec les catégories...");
@@ -161,32 +164,58 @@ public class ClassificationService {
                      Math.round(similarityMatch.confidenceScore * 100));
              return similarityMatch;
          }
-         log.debug("   └─ Similarité insuffisante");
+         log.debug("   Similarité insuffisante");
 
          // FALLBACK : Catégorie par défaut
          log.warn("Classification impossible pour '{}', retour par défaut", label);
-         return new CategoryPrediction(getCategoryByName("Autre"),0.1, "Aucune correspondance");
+         return new CategoryPrediction(
+                 getCategoryByName("Autre"),0.1, "Aucune correspondance");
 
      }
 
 
     // ========== MÉTHODE 1 : RECHERCHE PAR MOTS-CLÉS ==========
     private CategoryPrediction searchByKeywords(String label) {
-         for (Map.Entry<String, List<String>> entry : KNOWLEDGE_BASE.entrySet()) {
-             for (String keyword : entry.getValue()) {
-                 if (label.contains(keyword)) {
-                     Category category = getCategoryByName(entry.getKey());
-                     return new CategoryPrediction(category,0.95, "Mot-clé : " + keyword);
-                 }
-             }
-         }
-         return  null;
+        // Découpe le libellé en mots individuels
+        String[] words = label.split("[\\s,;.!?'-]+");
+
+        for (Map.Entry<String, List<String>> entry : KNOWLEDGE_BASE.entrySet()) {
+            for (String keyword : entry.getValue()) {
+
+                // Keyword simple (un mot) → comparaison mot par mot
+                if (!keyword.contains(" ")) {
+                    for (String word : words) {
+                        if (word.equals(keyword)) {
+                            Category category = getCategoryByName(entry.getKey());
+                            return new CategoryPrediction(
+                                    category,
+                                    settings.getKeywordThreshold(),
+                                    "Mot-clé : " + keyword
+                            );
+                        }
+                    }
+                } else {
+                    // Keyword composé (ex: "dem dikk") → on garde contains
+                    if (label.contains(keyword)) {
+                        Category category = getCategoryByName(entry.getKey());
+                        return new CategoryPrediction(
+                                category,
+                                settings.getKeywordThreshold(),
+                                "Mot-clé : " + keyword
+                        );
+                    }
+                }
+            }
+        }
+        return null;
     }
 
 
 
     // ========== MÉTHODE 2 : APPRENTISSAGE HISTORIQUE ==========
     private CategoryPrediction searchByHistoricalData(String label, Long userId) {
+         LocalDateTime since = LocalDateTime.now().minusDays(settings.getHistoryLookbackDays());
+
          List<Transaction> pastTransactions = transactionRepository.findTop10ByUserIdOrderByCreatedAtDesc(userId);
 
         for (Transaction tx : pastTransactions) {
@@ -197,7 +226,7 @@ public class ClassificationService {
                 );
 
                 // Seuil élevé pour l'apprentissage (80%)
-                if (similarity > 0.8) {
+                if (similarity > settings.getHistoryThreshold()) {
                     return new CategoryPrediction(
                             tx.getCategory(),
                             similarity * 0.9, // Score légèrement réduit
@@ -230,7 +259,7 @@ public class ClassificationService {
         }
 
         // Seuil de confiance : 40%
-        if (bestScore > 0.4) {
+        if (bestScore > settings.getHistoryThreshold()) {
             return new CategoryPrediction(
                     bestCategory,
                     bestScore * 0.7, // Score réduit car moins fiable
@@ -250,8 +279,9 @@ public class ClassificationService {
     }
 
 
-    //Classe interne pour encapsuler le résultat de la prédiction
-    public record CategoryPrediction(Category category, double confidenceScore, String method) {
-
-    }
+    //Resultat
+    public record CategoryPrediction(
+            Category category,
+            double confidenceScore,
+            String method) { }
 }

@@ -52,6 +52,7 @@ public class User {
     private String phone;
 
 
+
     // ===== MÉTADONNÉES =====
     @Column(name = "date_inscription",nullable = false, updatable = false)
     private LocalDateTime createdAt;
