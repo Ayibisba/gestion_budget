@@ -1,4 +1,4 @@
-\# 🏦 Application de Gestion de budget
+\# Application de Gestion de budget
 
 
 
@@ -6,25 +6,25 @@ Application de gestion financière personnelle avec synchronisation Mobile Money
 
 
 
-\## 🎯 Fonctionnalités
+\##  Fonctionnalités
 
 
 
-\- ✅ Synchronisation automatique Wave/Orange Money (simulée)
+\-  Synchronisation automatique Wave/Orange Money (simulée)
 
-\- ✅ Classification intelligente par IA
+\-  Classification intelligente par IA
 
-\- ✅ Tableau de bord avec statistiques
+\-  Tableau de bord avec statistiques
 
-\- ✅ Graphiques de dépenses
+\-  Graphiques de dépenses
 
-\- ✅ Budgets personnalisés
+\-  Budgets personnalisés
 
-\- ✅ Notifications et alertes
+\-  Notifications et alertes
 
 
 
-\## 🚀 Technologies
+\##  Technologies
 
 
 
@@ -48,7 +48,7 @@ Application de gestion financière personnelle avec synchronisation Mobile Money
 
 
 
-\## 📦 Installation
+\##  Installation
 
 
 
@@ -88,7 +88,7 @@ npm start
 
 
 
-\## 📚 Documentation
+\## Documentation
 
 
 
@@ -100,7 +100,7 @@ Voir les README dans chaque dossier :
 
 
 
-\## 👨‍💻 Auteur
+\##  Auteur
 
 
 
